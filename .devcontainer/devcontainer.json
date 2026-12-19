@@ -1,0 +1,1 @@
+{"name":"Origin","image":"mcr.microsoft.com/devcontainers/javascript-node:22","forwardPorts":[4173],"portsAttributes":{"4173":{"label":"Origin • Private chart","onAutoForward":"openBrowser"}},"postStartCommand":"nohup node server.mjs >/tmp/origin-log 2>&1 </dev/null &"}
