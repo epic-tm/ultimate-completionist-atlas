@@ -31,6 +31,35 @@ dialog{background:linear-gradient(140deg,#142130,#050a12);color:#eaf1fa;border:1
 @keyframes pulse{to{box-shadow:0 0 22px 4px var(--shade)}}
 @media(max-width:680px){.planet{width:29vw}.planet span{font-size:10px;letter-spacing:1.4px}.mission span{font-size:9px}#gate{width:min(82vw,47svh)}}
 #halo{pointer-events:none}#gate{animation:none}#relic{animation:drift 6s ease-in-out infinite} @keyframes drift{50%{margin-top:-2%}}
+#gate{width:min(54svh,79vw);--edge:min(23svh,33vw);perspective:1200px}
+#aura{width:100%;height:100%;overflow:visible;animation:ring 135s linear infinite}
+#space,#ivory,.face{position:absolute;transform-style:preserve-3d}
+#space{left:50%;top:50%;width:0;height:0;animation:bob 6s ease-in-out infinite alternate}
+#ivory{width:var(--edge);height:var(--edge);left:calc(var(--edge)/-2);top:calc(var(--edge)/-2);transform:rotateX(-24deg) rotateY(34deg);transition:transform .32s ease-out}
+.face{inset:0;background:linear-gradient(140deg,#fff,#e3edf8 69%,#fff);border:1px solid white;box-shadow:inset 0 0 18px white,0 0 8px #fff9;backface-visibility:hidden;display:grid;place-items:center}
+.face:nth-child(even){background:linear-gradient(35deg,#91a7c8,#e0efff)}.face:nth-child(5){background:#fff}
+.face:before,.face:after{content:'';position:absolute;inset:5%;border:1px solid #718aab65}.face:after{inset:8%;border:1px solid #ffffff99}
+.sigil{width:35%;height:35%;border:1px solid #7990b566;rotate:45deg;display:grid;place-items:center;color:#7286a68c;box-shadow:inset 0 0 12px #fff9;font-size:calc(var(--edge)*.22)}
+#gate:before{content:'';position:absolute;inset:-25%;background:radial-gradient(circle,#fff8,#91ccff26 34%,transparent 68%);transition:scale .45s}
+#gate:hover:before{scale:1.28}#gate:hover #aura{stroke:#ffe09f}
+#warp{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+@keyframes bob{to{translate:0 -10px}}
+#heading h1{font-size:clamp(23px,min(5svh,6.3vw),57px);letter-spacing:.23em}
+.planet{width:min(16vmin,170px)}.planet span{top:128%}
+.large{left:50%;translate:-50% -50%;mask-image:none;aspect-ratio:1;border-radius:100%;background:#03060b;box-shadow:0 0 8px var(--shade),0 0 50px var(--shade),0 0 110px #668cff22}
+.large canvas{filter:none;opacity:1}.large:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 48px #02071988;border-radius:100%;background:#0002}
+.domain{left:0;top:-2%;width:100%;text-align:center;pointer-events:none}.domain h1{font:16px Detail;letter-spacing:6px}
+#lines{z-index:1}.mission{z-index:2;width:40px;height:40px}.mission span{top:83%;font-size:clamp(9px,.83vw,13px);width:min(13vw,200px);letter-spacing:1px;text-shadow:0 0 5px #000,0 1px 3px #000,0 0 10px #000}
+.mission i{background:#0b141f;box-shadow:0 0 7px #caf3ff;border:1.5px solid white}
+.moon{width:clamp(36px,6vmin,68px);height:auto;aspect-ratio:1}.moon canvas{display:block;width:100%;border-radius:100%;filter:drop-shadow(0 0 9px var(--shade))}.moon span{top:118%}
+.target{position:absolute;inset:-26%;width:152%;height:152%;opacity:0;scale:.76;rotate:-20deg;transition:opacity .2s,scale .25s,rotate .4s;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 5px #ffc765a8)}
+.mission:not(.moon) .target{inset:0;width:100%;height:100%}
+:is(.planet,.mission,#hub):is(:hover,:focus-visible,:active,.mark) .target{opacity:1;scale:1;rotate:0deg}
+:is(.planet,.mission,#hub):is(:hover,:focus-visible,:active,.mark) span{color:#ffe49d;text-shadow:0 1px 4px #000,0 0 8px #000;background:#07101bd9;box-shadow:0 0 0 4px #07101bd9}
+.mission:is(:hover,:focus-visible,.mark){z-index:4}.mission:is(:hover,:focus-visible,.mark) i{background:#fff;box-shadow:0 0 13px #fff}
+@media(max-width:680px){.planet{width:23vw}.mission span{font-size:9px;letter-spacing:0;width:27vw;max-width:27vw;line-height:1.2}.moon{width:31px}.moon span{top:111%}.domain h1{font-size:12px}.domain{top:-4%}.mission:not(.moon) span{top:78%}#heading h1{letter-spacing:.13em}}
+#app{overflow:clip}.large:after{background:radial-gradient(ellipse,#02051745,#0207170e)}.mission:not(.moon) span{width:max-content;max-width:min(13vw,180px);background:#04091677;box-shadow:0 0 7px 3px #04091677}.mission span{font-weight:500}.moon .target{inset:-21%;width:142%;height:142%}.mission:is(:hover,:focus-visible,.mark) span{top:128%}.moon:is(:hover,:focus-visible,.mark) span{top:134%}
+@media(max-width:680px){.mission:not(.moon) span{max-width:27vw}.mission:not(.moon):is(:hover,:focus-visible,.mark) span{top:102%}.planet span{top:136%}}
 </style>
 <div id="app"><canvas id="background"></canvas><img id="galaxy" alt=""><div id="veil"></div><div id="wash"></div><canvas id="dust"></canvas>
 <header><button id="home" class="brand flex"><svg class="logo" viewBox="0 0 50 54"><path d="M25 2L47 15V39L25 52 3 39V15Z M3 15L25 28 47 15M25 28V52M14 9L36 22V34L25 41 14 34V22L36 9"/></svg>ULTIMATE<br>COMPLETIONIST</button>
@@ -76,29 +105,36 @@ let dust=$('dust'),stars=Array.from({length:460},()=>[rand(),rand(),rand(),rand(
 function twinkle(t){let w=innerWidth,h=$("app").offsetHeight;if(dust.width!==w||dust.height!==h){dust.width=w;dust.height=h}let c=dust.getContext('2d');c.clearRect(0,0,w,h);for(let [x,y,z,m] of stars){c.fillStyle='rgba(215,232,255,'+(.5+.43*Math.sin(t*.001+m))+')';let a=x*w+z*dx,b=y*h+z*dy;c.fillRect(a,b,1+z,1+z);if(z>.967){c.fillRect(a-3,b,8,.6);c.fillRect(a,b-3,.6,8)}}if(!reduced)requestAnimationFrame(twinkle)}
 twinkle(0)
 onpointermove=e=>{if(reduced)return;dx=38*(e.clientX/innerWidth-.5);dy=38*(e.clientY/innerHeight-.5);if($('relic'))$('relic').style.translate=dx*.6+'px '+dy*.6+'px'}
-function relic(time=0){
-let c=$('relic'),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,610,610);g.setLineDash([]);seed=439
-const poly=pts=>{let p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));return p}
-let A=[305,22],B=[555,144],C=[555,430],D=[305,579],E=[55,430],F=[55,144],M=[305,282],L=[305,306],outline=poly([A,B,C,D,E,F,A])
-g.save();g.clip(outline);g.fillStyle='#02060d';g.fillRect(0,0,610,610);g.globalAlpha=.85;g.drawImage($('background'),0,0,610,610);g.globalAlpha=1
-function stroke(p,color,w,blur=0){g.shadowColor=color;g.shadowBlur=blur;g.strokeStyle=color;g.lineWidth=w;p?g.stroke(p):g.stroke();g.shadowBlur=0}
-function glow(x,y,r,color){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,color);l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(x-r,y-r,2*r,2*r)}
-stroke(poly([F,L,B]),'#bbdfff55',1);stroke(poly([A,L,D]),'#bbdfff55',1)
-for(let i=0;i<5;i++){g.beginPath();g.ellipse(305,303,262-i*25,81+i*12,-.54+i*.19,0,Math.PI*2);stroke(undefined,'#9ccfff55',1)}
-for(let i=0;i<2400;i++){let x=rand()*610,y=rand()*610;g.fillStyle='rgba(230,242,255,'+rand()+')';g.fillRect((x+time*3)%610,y,rand()*2,rand()*2)}
-;[[174,205,56],[410,168,41],[197,393,47],[427,360,68]].forEach(([x,y,r],k)=>{x+=Math.sin(time*.62+k*2)*16+dx*(k%2?-.31:.32);y+=Math.cos(time*.85+k)*11+dy*.33;glow(x,y,r*1.95,colors[k]+'66');g.drawImage(worlds[k],x-r,y-r,2*r,2*r);if(k==2){g.beginPath();g.ellipse(x,y,79,16,-.37,0,Math.PI);stroke(undefined,'#f8e1aecc',4)}})
-for(let [p,a,b] of [[[F,A,B,M],'#d2eeff44','#718cc000'],[[F,M,D,E],'#7eafdf24','#00102444'],[[B,M,D,C],'#08143444','#bbdeff20']]){let l=g.createLinearGradient(...p[0],...p[2]);l.addColorStop(0,a);l.addColorStop(1,b);g.fillStyle=l;g.fill(poly(p))}
-g.restore();let edges=[outline,poly([F,M,B]),poly([M,D])];for(let p of edges){stroke(p,'#9ad2ff',3,20);stroke(p,'white',1.45)}
-g.translate(305,305);g.scale(.961,.961);g.translate(-305,-305);stroke(outline,'#e1f4ff99',1);g.setLineDash([2,6]);g.stroke(outline);g.setLineDash([])
-for(let [x,y] of [F,B,D,M,A]){glow(x,y,43,'#b3daffba');glow(x,y,12,'white');stroke(poly([[x-25,y],[x+25,y]]),'white',.9);stroke(poly([[x,y-24],[x,y+24]]),'white',.9)}
-}
 function gate(){
-stage.innerHTML='<button id="gate" aria-label="Enter the Box"><svg id="halo" viewBox="0 0 1000 800" fill="none" stroke="#bbdfff40">'+[0,1,2,3].map((n)=>'<ellipse cx="500" cy="400" rx="'+(340+n*12)+'" ry="'+(340+n*12)+'" stroke-dasharray="'+['1 7','36 104','1 17','190 700'][n]+'"/>').join('')+'<ellipse cx="500" cy="400" rx="480" ry="134" transform="rotate(-18 500 400)"/><ellipse cx="500" cy="400" rx="454" ry="122" transform="rotate(-18 500 400)"/></svg><canvas id="relic" width="1220" height="1220"></canvas></button><div id="heading"><h1>Beyond Infinity</h1><button id="enter">Enter the Box</button></div>'
-relic();$('gate').onclick=$('enter').onclick=()=>go(-1)
+stage.innerHTML=`<button id="gate" aria-label="Enter the Box">
+<svg id="aura" viewBox="-250 -250 500 500" fill="none" stroke="#dcf1ff66" stroke-width=".7"><circle r="195" stroke-dasharray="1 6"/><circle r="183" stroke-dasharray="140 44 2 12"/><path d="M-225 0H-174M225 0H174M0 -225V-174M0 225V174"/><ellipse rx="293" ry="92" transform="rotate(-19)" stroke="#abcde766"/></svg>
+<div id="space"><div id="ivory">${Array.from({length:6},(_,i)=>'<div class="face" style="transform:'+(i<4?'rotateY('+90*i:'rotateX('+(i===4?90:-90))+'deg) translateZ(calc(var(--edge)/2))"><div class="sigil">✧</div></div>').join('')}</div></div></button>
+<div id="heading"><h1>Beyond Infinity</h1><button id="enter">Enter the Box</button></div>`
+$('gate').onclick=$('enter').onclick=()=>go(-1)
+}
+function jump(){
+const c=document.createElement('canvas'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,m=Math.hypot(w,h),start=performance.now()
+c.id='warp';$('app').append(c)
+let dots=Array.from({length:690},()=>[Math.random()*6.283,Math.random(),Math.random()]),entered=false
+function run(now){
+let u=Math.min(1,(now-start)/1480)
+if(u>.65&&!entered){entered=true;if(page===-1)universe(-1)}
+if(u>=1||page!==-1){c.remove();return}
+let power=Math.sin(Math.PI*u)**2
+g.clearRect(0,0,w,h);g.fillStyle='rgba(2,7,17,'+power*.93+')';g.fillRect(0,0,w,h)
+g.save();g.translate(w/2,h*(.41+.09*u));g.globalCompositeOperation='lighter'
+for(let [angle,r,v] of dots){
+ let z=(r+u*u*1.55)%1,dist=m*.008*Math.pow(94,z),len=dist*power*(.35+v)
+ let x=Math.cos(angle),y=Math.sin(angle)
+ g.strokeStyle='rgba('+(v>.8?'235,239,255':'100,183,255')+','+Math.min(1,z*power*1.5)+')';g.lineWidth=.4+v*z*2
+ g.beginPath();g.moveTo(x*dist,y*dist);g.lineTo(x*(dist+len),y*(dist+len));g.stroke()
+}
+let radius=m*(.045+.76*Math.exp(-((u-.66)**2)/.012)),l=g.createRadialGradient(0,0,0,0,0,radius);l.addColorStop(0,'rgba(230,247,255,'+power+')');l.addColorStop(.3,'rgba(113,181,255,'+power*.5+')');l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(-radius,-radius,2*radius,2*radius);g.restore();requestAnimationFrame(run)
+}requestAnimationFrame(run)
 }
 function go(k){panel.close();let prev=page;page=k;tone(k<0?164:247);$('back').textContent=k===-2?'◇   Epic':k===-1?'←   The Box':'←   Universe';$('background').style.opacity=k===-2?.6:1
 if(k===-2)return gate()
-if(prev===-2&&!reduced){let old=$('gate');if(old){old.style.pointerEvents='none';old.animate([{scale:1},{scale:4,opacity:0}],{duration:750,easing:'ease-in',fill:'forwards'});$('heading').hidden=true;setTimeout(()=>{if(page===-1)universe(-1)},650);return}}
+if(prev===-2&&k===-1&&!reduced){$('gate').disabled=true;$('gate').animate([{scale:1},{scale:.68,offset:.35},{scale:6,opacity:0}],{duration:890,fill:'forwards'});$('heading').hidden=true;jump();return}
 universe(k)}
 function universe(k){
 let phone=compact(),lines='',buttons='',pts=[[24,20],[76,20],[24,70],[76,70]],scale=1,mx=0,my=0,drag
@@ -107,16 +143,43 @@ for(let i=0;i<5;i++)lines+='<ellipse cx="500" cy="450" rx="'+(375+i*18)+'" ry="'
 for(let [i,j] of [[0,1],[1,3],[3,2],[2,0]])lines+='<path d="M'+pts[i].map(v=>v*10).join(' ')+' Q500 450 '+pts[j].map(v=>v*10).join(' ')+'" stroke="#bce3ff66"/>'
 buttons=pts.map(([x,y],i)=>'<button class="planet '+(i===2?'rings':'')+'" style="left:'+x+'%;top:'+y+'%;--shade:'+colors[i]+'55" data-d="'+i+'"><canvas data-world="'+i+'"></canvas><i></i><span>'+domains[i]+'</span></button>').join('')+'<button id="hub">'+document.querySelector('.logo').outerHTML+'<span>Codex</span></button>'
 }else{
-buttons='<div class="large" style="--shade:'+colors[k]+'66"><canvas data-world="'+k+'"></canvas></div><div class="domain"><small>Domain 0'+(k+1)+'</small><h1>'+domains[k]+'</h1></div>'
-let a=goals.map((v,i)=>({...v,i})).filter(v=>v.d===k),cols=phone?3:4,rows=Math.ceil(a.length/cols)
-a.forEach(({i,n},j)=>{let row=Math.floor(j/cols),col=j%cols,len=Math.min(cols,a.length-row*cols),x=phone?50+(col-(len-1)/2)*33:49+col*15,y=phone?28+row*65/Math.max(1,rows-1):50+(row-(rows-1)/2)*24+Math.sin(j*4)*6
-if(!phone){x+=Math.sin(row*1.8)*3;y+=Math.cos(col*1.4)*4}let path=phone?'M500 100 Q'+x*10+' 200 '+x*10+' '+y*10:'M275 520 C460 490 410 '+y*10+' '+x*10+' '+y*10
-lines+='<path stroke="'+colors[k]+'88" stroke-width="1.5" d="'+path+'"/>'
-buttons+='<button data-id="'+i+'" style="left:'+x+'%;top:'+y+'%;--shade:'+colors[k]+'" class="mission '+(tracked===i?'mark':'')+'"><i></i><span>'+n+'</span></button>'})
+let a=goals.map((v,i)=>({...v,i})).filter(v=>v.d===k)
+let W=innerWidth*.9,H=$('app').offsetHeight*.75,diam=Math.min(phone?W*.8:W*.46,H*.8),cy=phone?H*.44:H*.52
+buttons='<div class="large" style="width:'+diam+'px;top:'+cy+'px;--shade:'+colors[k]+'66"><canvas data-world="'+k+'"></canvas></div><div class="domain"><h1>'+domains[k]+'</h1></div>'
+let inner=[[0,-.27],[-.26,-.1],[.25,-.06],[-.18,.13],[.16,.19],[0,.32]],inside=Math.min(a.length-1,phone?4:5),out=a.length-inside
+if(phone)inner=[[0,-.31],[-.25,-.06],[.24,.03],[-.09,.24]]
+let pts=a.map((v,j)=>{
+ if(j<inside)return [W/2+inner[j][0]*diam,cy+inner[j][1]*diam]
+ let m=j-inside
+ if(phone){let row=Math.floor(m/3),n=Math.min(3,out-3*row),rows=Math.ceil(out/3),base=cy+diam*.53
+ if(out>6&&m<3)return [W*(m+.5)/3,H*.115]
+ if(out>6){row--;rows--}
+ return [W*(m%3+.5)/n,base+(H-base)*(row+.44)/rows]}
+ let side=m%2,row=Math.floor(m/2),n=Math.ceil((out-side)/2)
+ return [W*(side?.83:.17)+(side?1:-1)*Math.sin(Math.PI*(row+.5)/n)*W*.047,H*(row+.55)/n]
+})
+a.forEach(({i,n},j)=>{
+let [x,y]=pts[j],moon=j>=inside
+let parent=moon?pts.slice(0,inside).sort((a,b)=>Math.hypot(x-a[0],y-a[1])-Math.hypot(x-b[0],y-b[1]))[0]:pts[[0,0,0,1,2][j]]
+if(j){let [u,v]=parent,path='M'+u*1000/W+' '+v*1000/H+' Q'+(x+u)*500/W+' '+((v+y)*500/H-48)+' '+x*1000/W+' '+y*1000/H
+lines+='<path stroke="#e5f1ff99" stroke-width="1.25" '+(moon?'stroke-dasharray="5 6"':'')+' d="'+path+'"/>'}
+buttons+='<button data-id="'+i+'" style="left:'+x+'px;top:'+y+'px;--shade:'+colors[k]+'99" class="mission '+(moon?'moon ':'')+(tracked===i?'mark':'')+'">'+(moon?'<canvas data-moon="'+j+'"></canvas>':'<i></i>')+'<span>'+n+'</span></button>'
+})
+
 }
 stage.innerHTML='<div id="chart"><div id="map"><svg id="lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">'+lines+'</svg>'+buttons+'</div></div>'
+for(let c of document.querySelectorAll('[data-moon]')){
+ let g=c.getContext('2d');c.width=c.height=108;g.beginPath();g.arc(54,54,54,0,Math.PI*2);g.clip()
+ g.filter='grayscale(1) contrast(1.45)';g.drawImage(worlds[0],0,0,108,108);g.filter='none'
+ for(let i=0;i<32;i++){let x=rand()*108,y=rand()*108,r=rand()*6;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#070d1d50';g.fill();g.strokeStyle='#fff2';g.stroke()}
+ let l=g.createLinearGradient(10,5,85,80);l.addColorStop(0,'#fcfffed0');l.addColorStop(.5,'#8badc533');l.addColorStop(1,'#020615ee');g.fillStyle=l;g.fillRect(0,0,108,108)
+}
+for(let b of document.querySelectorAll('.mission,.planet,#hub')){
+ b.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="target" viewBox="-60 -60 120 120" fill="none" stroke="#f6d991"><circle r="49" stroke-dasharray="48 10 2 17"/><circle r="44" stroke-width=".7"/>'+[0,90,180,270].map(a=>'<path transform="rotate('+a+')" fill="#ffdfa1" d="M-4 -46L0 -60 4 -46 0 -39Z M-15 -47L-12 -52 -10 -47Z"/>').join('')+'</svg>')
+ b.onmouseenter=()=>tone(520)
+}
 for(let line of document.querySelectorAll('#lines path')){let clone=line.cloneNode();clone.classList.add('flow');clone.setAttribute('stroke','#fff7db');clone.style.animationDelay=-Math.random()*5+'s';line.after(clone)}
-if(maps.length&&reduced)update(0)
+if(maps.length)update(reduced?0:performance.now())
 let map=$('map'),chart=$('chart');if(!reduced)chart.animate([{opacity:0,scale:.75},{opacity:1,scale:1}],{duration:560})
 for(let b of map.querySelectorAll('button'))b.onclick=()=>b.id==='hub'?codex():b.dataset.d?go(+b.dataset.d):mission(+b.dataset.id)
 function move(){map.style.transform='translate('+mx+'px,'+my+'px) scale('+scale+')'}
@@ -132,7 +195,7 @@ function codex(){popup('<h2>Mission codex</h2><input placeholder="Find a mission
 $('focus').onclick=()=>tracked<0?codex():mission(tracked);$('search').onclick=codex;$('home').onclick=()=>go(-2)
 $('back').onclick=()=>page===-2?popup('<h2>Epic</h2><small>Final title • Locked</small><p>The One Who Remained Human</p><p>Preview of the four domains. Missions are proposals. Tracking lasts for this session.</p><p>Planet and cloud maps by <a style="color:white" href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a style="color:white" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recoloured and animated.</p>'):go(page<0?-2:-1)
 onkeydown=e=>{if(e.key==='Escape'&&!panel.open&&page>-2)$('back').click()}
-matchMedia('(max-width:680px)').onchange=()=>{if(page>-2)universe(page)}
+let res;onresize=()=>{clearTimeout(res);res=setTimeout(()=>{if($('map'))universe(page)},120)}
 gate()
 const media=['mars','neptune','jupiter','earth_clouds','stars_milky_way']
 let maps=[],last=0,px=0,py=0,live=true
@@ -179,11 +242,7 @@ function update(now){
  let time=reduced?0:now
  if(now-last>40||reduced){
  last=now;px+=(dx-px)*.1;py+=(dy-py)*.1
- let relicEl=$('relic')
- if(relicEl){
- worlds.forEach((c,i)=>planet(c,i,time,144));relic(time/1000)
- relicEl.style.transform='perspective(980px) rotateY('+(px*.58+Math.sin(time*.00062)*8)+'deg) rotateX('+(-py*.44+Math.sin(time*.00091)*4)+'deg)'
- }
+ if($('ivory'))$('ivory').style.transform='rotateX('+(-24+py*.48+Math.sin(time*.0008)*5)+'deg) rotateY('+(34+px*.65+time*.008)+'deg)'
  document.querySelectorAll('canvas[data-world]').forEach(c=>planet(c,+c.dataset.world,time,c.parentElement.classList.contains('large')?480:208))
  $('galaxy').style.translate=(-px*.6)+'px '+(-py*.65)+'px'
  $('veil').style.translate=(px*1.3)+'px '+(py*1.4)+'px'
