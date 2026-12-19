@@ -1,0 +1,1 @@
+Mars, Neptune, Jupiter, Earth clouds and Stars + Milky Way textures from [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original 2K JPGs. The chart remaps, tints, lights and animates the images in real time. Inter licence in ../../public/inter.txt.

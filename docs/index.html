@@ -14,8 +14,25 @@ dialog{background:linear-gradient(140deg,#142130,#050a12);color:#eaf1fa;border:1
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mission span{max-width:14vw;white-space:normal;width:180px;text-shadow:0 1px 5px black}.large{mask-image:linear-gradient(to bottom,transparent,#000 15%)}
 @media(max-width:680px){.mission span{max-width:28vw}.large{mask-image:linear-gradient(to bottom,transparent 30%,#000 73%)}}
+#galaxy,#veil{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;pointer-events:none;z-index:-2}
+#galaxy{opacity:.57;filter:sepia(.35) hue-rotate(160deg) saturate(1.65);animation:galactic 100s infinite alternate linear}
+#veil{background:url(./assets/earth_clouds.jpg) center/cover;mix-blend-mode:screen;opacity:.22;mask-image:linear-gradient(150deg,#000 5%,transparent 42%,transparent 65%,#000 100%);animation:vapor 32s ease-in-out infinite alternate}
+@keyframes galactic{to{transform:scale(1.15) rotate(5deg)}}@keyframes vapor{from{transform:translate(-5%,3%)}to{transform:translate(6%,-5%) scale(1.08)}}
+#gate{animation:drift 6s ease-in-out infinite;width:min(55vh,84vw)}#relic{animation:none}
+#halo ellipse{transform-box:fill-box;transform-origin:center}#halo ellipse:nth-child(-n+4){animation:ring 48s linear infinite}#halo ellipse:nth-child(2){animation-duration:90s;animation-direction:reverse;stroke:#e2d4ae7a}
+@keyframes ring{to{rotate:360deg}}
+.planet canvas,.large canvas{width:100%;display:block;border-radius:100%;filter:drop-shadow(0 0 20px var(--shade));transition:scale .45s}
+.planet:after{display:none}.planet:hover canvas{scale:1.09}.planet{width:clamp(115px,21vmin,244px)}.planet:nth-child(1) canvas{rotate:13deg}.planet:nth-child(2) canvas{rotate:-28deg}.planet:nth-child(3) canvas{rotate:-22deg}.planet:nth-child(4) canvas{rotate:49deg}
+.planet span{top:116%;font-size:13px;letter-spacing:4px}.planet canvas,.planet i{animation:gentle 7s ease-in-out infinite alternate}.planet:nth-child(even) canvas,.planet:nth-child(even) i{animation-delay:-4s}
+@keyframes gentle{to{transform:translateY(-8px)}}
+#lines .flow{stroke-dasharray:3 145;stroke-width:3;stroke-linecap:round;animation:travel 5s infinite linear;filter:drop-shadow(0 0 4px white)}
+@keyframes travel{to{stroke-dashoffset:-296}}
+.mission i{animation:pulse 3s ease-in-out infinite alternate}.mission span{font-size:11px;line-height:1.5}.mission:hover i{scale:1.6}
+@keyframes pulse{to{box-shadow:0 0 22px 4px var(--shade)}}
+@media(max-width:680px){.planet{width:29vw}.planet span{font-size:10px;letter-spacing:1.4px}.mission span{font-size:9px}#gate{width:min(82vw,47svh)}}
+#halo{pointer-events:none}#gate{animation:none}#relic{animation:drift 6s ease-in-out infinite} @keyframes drift{50%{margin-top:-2%}}
 </style>
-<div id="app"><canvas id="background"></canvas><div id="wash"></div><canvas id="dust"></canvas>
+<div id="app"><canvas id="background"></canvas><img id="galaxy" alt=""><div id="veil"></div><div id="wash"></div><canvas id="dust"></canvas>
 <header><button id="home" class="brand flex"><svg class="logo" viewBox="0 0 50 54"><path d="M25 2L47 15V39L25 52 3 39V15Z M3 15L25 28 47 15M25 28V52M14 9L36 22V34L25 41 14 34V22L36 9"/></svg>ULTIMATE<br>COMPLETIONIST</button>
 <div class="tools flex"><button id="search" aria-label="Search missions" title="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button id="sound" aria-label="Toggle audio" aria-pressed="false" title="Audio off"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id="waves" d="M16 9L22 15M16 15L22 9"/></svg></button></div></header>
 <main id="stage"></main><footer><button id="back">◇ &nbsp; EPIC</button><button id="focus">Mission codex &nbsp; ↗</button></footer></div><dialog id="panel"></dialog>
@@ -58,9 +75,9 @@ $('sound').onclick=()=>{audio=!audio;$('sound').setAttribute('aria-pressed',audi
 let dust=$('dust'),stars=Array.from({length:460},()=>[rand(),rand(),rand(),rand()*10])
 function twinkle(t){let w=innerWidth,h=$("app").offsetHeight;if(dust.width!==w||dust.height!==h){dust.width=w;dust.height=h}let c=dust.getContext('2d');c.clearRect(0,0,w,h);for(let [x,y,z,m] of stars){c.fillStyle='rgba(215,232,255,'+(.5+.43*Math.sin(t*.001+m))+')';let a=x*w+z*dx,b=y*h+z*dy;c.fillRect(a,b,1+z,1+z);if(z>.967){c.fillRect(a-3,b,8,.6);c.fillRect(a,b-3,.6,8)}}if(!reduced)requestAnimationFrame(twinkle)}
 twinkle(0)
-onpointermove=e=>{if(reduced)return;dx=16*(e.clientX/innerWidth-.5);dy=16*(e.clientY/innerHeight-.5);if($('relic'))$('relic').style.translate=dx*.6+'px '+dy*.6+'px'}
-function relic(){
-let c=$('relic'),g=c.getContext('2d');g.scale(2,2)
+onpointermove=e=>{if(reduced)return;dx=38*(e.clientX/innerWidth-.5);dy=38*(e.clientY/innerHeight-.5);if($('relic'))$('relic').style.translate=dx*.6+'px '+dy*.6+'px'}
+function relic(time=0){
+let c=$('relic'),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,610,610);g.setLineDash([]);seed=439
 const poly=pts=>{let p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));return p}
 let A=[305,22],B=[555,144],C=[555,430],D=[305,579],E=[55,430],F=[55,144],M=[305,282],L=[305,306],outline=poly([A,B,C,D,E,F,A])
 g.save();g.clip(outline);g.fillStyle='#02060d';g.fillRect(0,0,610,610);g.globalAlpha=.85;g.drawImage($('background'),0,0,610,610);g.globalAlpha=1
@@ -68,8 +85,8 @@ function stroke(p,color,w,blur=0){g.shadowColor=color;g.shadowBlur=blur;g.stroke
 function glow(x,y,r,color){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,color);l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(x-r,y-r,2*r,2*r)}
 stroke(poly([F,L,B]),'#bbdfff55',1);stroke(poly([A,L,D]),'#bbdfff55',1)
 for(let i=0;i<5;i++){g.beginPath();g.ellipse(305,303,262-i*25,81+i*12,-.54+i*.19,0,Math.PI*2);stroke(undefined,'#9ccfff55',1)}
-for(let i=0;i<2400;i++){let x=rand()*610,y=rand()*610;g.fillStyle='rgba(230,242,255,'+rand()+')';g.fillRect(x,y,rand()*2,rand()*2)}
-;[[174,205,56],[410,168,41],[197,393,47],[427,360,68]].forEach(([x,y,r],k)=>{glow(x,y,r*1.95,colors[k]+'66');g.drawImage(worlds[k],x-r,y-r,2*r,2*r);if(k==2){g.beginPath();g.ellipse(x,y,79,16,-.37,0,Math.PI);stroke(undefined,'#f8e1aecc',4)}})
+for(let i=0;i<2400;i++){let x=rand()*610,y=rand()*610;g.fillStyle='rgba(230,242,255,'+rand()+')';g.fillRect((x+time*3)%610,y,rand()*2,rand()*2)}
+;[[174,205,56],[410,168,41],[197,393,47],[427,360,68]].forEach(([x,y,r],k)=>{x+=Math.sin(time*.62+k*2)*16+dx*(k%2?-.31:.32);y+=Math.cos(time*.85+k)*11+dy*.33;glow(x,y,r*1.95,colors[k]+'66');g.drawImage(worlds[k],x-r,y-r,2*r,2*r);if(k==2){g.beginPath();g.ellipse(x,y,79,16,-.37,0,Math.PI);stroke(undefined,'#f8e1aecc',4)}})
 for(let [p,a,b] of [[[F,A,B,M],'#d2eeff44','#718cc000'],[[F,M,D,E],'#7eafdf24','#00102444'],[[B,M,D,C],'#08143444','#bbdeff20']]){let l=g.createLinearGradient(...p[0],...p[2]);l.addColorStop(0,a);l.addColorStop(1,b);g.fillStyle=l;g.fill(poly(p))}
 g.restore();let edges=[outline,poly([F,M,B]),poly([M,D])];for(let p of edges){stroke(p,'#9ad2ff',3,20);stroke(p,'white',1.45)}
 g.translate(305,305);g.scale(.961,.961);g.translate(-305,-305);stroke(outline,'#e1f4ff99',1);g.setLineDash([2,6]);g.stroke(outline);g.setLineDash([])
@@ -88,16 +105,18 @@ let phone=compact(),lines='',buttons='',pts=[[24,20],[76,20],[24,70],[76,70]],sc
 if(k===-1){
 for(let i=0;i<5;i++)lines+='<ellipse cx="500" cy="450" rx="'+(375+i*18)+'" ry="'+(300+i*22)+'" transform="rotate('+(-16+i*9)+' 500 450)" stroke="#aacced40" stroke-width="1"/>'
 for(let [i,j] of [[0,1],[1,3],[3,2],[2,0]])lines+='<path d="M'+pts[i].map(v=>v*10).join(' ')+' Q500 450 '+pts[j].map(v=>v*10).join(' ')+'" stroke="#bce3ff66"/>'
-buttons=pts.map(([x,y],i)=>'<button class="planet '+(i===2?'rings':'')+'" style="left:'+x+'%;top:'+y+'%;--shade:'+colors[i]+'55" data-d="'+i+'"><img alt="" src="'+worlds[i].toDataURL()+'"><i></i><span>'+domains[i]+'</span></button>').join('')+'<button id="hub">'+document.querySelector('.logo').outerHTML+'<span>Codex</span></button>'
+buttons=pts.map(([x,y],i)=>'<button class="planet '+(i===2?'rings':'')+'" style="left:'+x+'%;top:'+y+'%;--shade:'+colors[i]+'55" data-d="'+i+'"><canvas data-world="'+i+'"></canvas><i></i><span>'+domains[i]+'</span></button>').join('')+'<button id="hub">'+document.querySelector('.logo').outerHTML+'<span>Codex</span></button>'
 }else{
-buttons='<div class="large" style="--shade:'+colors[k]+'66"><img src="'+worlds[k].toDataURL()+'" alt=""></div><div class="domain"><small>Domain 0'+(k+1)+'</small><h1>'+domains[k]+'</h1></div>'
+buttons='<div class="large" style="--shade:'+colors[k]+'66"><canvas data-world="'+k+'"></canvas></div><div class="domain"><small>Domain 0'+(k+1)+'</small><h1>'+domains[k]+'</h1></div>'
 let a=goals.map((v,i)=>({...v,i})).filter(v=>v.d===k),cols=phone?3:4,rows=Math.ceil(a.length/cols)
 a.forEach(({i,n},j)=>{let row=Math.floor(j/cols),col=j%cols,len=Math.min(cols,a.length-row*cols),x=phone?50+(col-(len-1)/2)*33:49+col*15,y=phone?28+row*65/Math.max(1,rows-1):50+(row-(rows-1)/2)*24+Math.sin(j*4)*6
-let path=phone?'M500 100 Q'+x*10+' 200 '+x*10+' '+y*10:'M275 520 C460 490 410 '+y*10+' '+x*10+' '+y*10
+if(!phone){x+=Math.sin(row*1.8)*3;y+=Math.cos(col*1.4)*4}let path=phone?'M500 100 Q'+x*10+' 200 '+x*10+' '+y*10:'M275 520 C460 490 410 '+y*10+' '+x*10+' '+y*10
 lines+='<path stroke="'+colors[k]+'88" stroke-width="1.5" d="'+path+'"/>'
 buttons+='<button data-id="'+i+'" style="left:'+x+'%;top:'+y+'%;--shade:'+colors[k]+'" class="mission '+(tracked===i?'mark':'')+'"><i></i><span>'+n+'</span></button>'})
 }
 stage.innerHTML='<div id="chart"><div id="map"><svg id="lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">'+lines+'</svg>'+buttons+'</div></div>'
+for(let line of document.querySelectorAll('#lines path')){let clone=line.cloneNode();clone.classList.add('flow');clone.setAttribute('stroke','#fff7db');clone.style.animationDelay=-Math.random()*5+'s';line.after(clone)}
+if(maps.length&&reduced)update(0)
 let map=$('map'),chart=$('chart');if(!reduced)chart.animate([{opacity:0,scale:.75},{opacity:1,scale:1}],{duration:560})
 for(let b of map.querySelectorAll('button'))b.onclick=()=>b.id==='hub'?codex():b.dataset.d?go(+b.dataset.d):mission(+b.dataset.id)
 function move(){map.style.transform='translate('+mx+'px,'+my+'px) scale('+scale+')'}
@@ -111,10 +130,67 @@ function popup(s){panel.innerHTML='<div class="flex"><small>Ultimate Completioni
 function mission(i){let g=goals[i];popup('<h2>'+g.n+'</h2><small>'+domains[g.d]+' · Draft</small><p>'+g.t+'</p><button id="track">'+(tracked===i?'Stop tracking':'Track mission')+'</button>');$('track').onclick=()=>{tracked=tracked===i?-1:i;$('focus').textContent=tracked<0?'Mission codex ↗':'◇ '+g.n;go(g.d)}}
 function codex(){popup('<h2>Mission codex</h2><input placeholder="Find a mission or domain" aria-label="Search"><div id="results"></div>');let input=panel.querySelector('input');input.oninput=()=>{let r=$('results');r.replaceChildren();goals.forEach((g,i)=>{if((g.n+' '+domains[g.d]).toLowerCase().includes(input.value.toLowerCase())){let b=document.createElement('button');b.className='entry';b.innerHTML=g.n+'<small>'+domains[g.d]+'</small>';b.onclick=()=>mission(i);r.append(b)}});if(!r.children.length)r.textContent='No missions found.'};input.oninput();input.focus()}
 $('focus').onclick=()=>tracked<0?codex():mission(tracked);$('search').onclick=codex;$('home').onclick=()=>go(-2)
-$('back').onclick=()=>page===-2?popup('<h2>Epic</h2><small>Final title • Locked</small><p>The One Who Remained Human</p><p>Preview of the four domains. Missions are proposals. Tracking lasts for this session.</p>'):go(page<0?-2:-1)
+$('back').onclick=()=>page===-2?popup('<h2>Epic</h2><small>Final title • Locked</small><p>The One Who Remained Human</p><p>Preview of the four domains. Missions are proposals. Tracking lasts for this session.</p><p>Planet and cloud maps by <a style="color:white" href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a style="color:white" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recoloured and animated.</p>'):go(page<0?-2:-1)
 onkeydown=e=>{if(e.key==='Escape'&&!panel.open&&page>-2)$('back').click()}
 matchMedia('(max-width:680px)').onchange=()=>{if(page>-2)universe(page)}
 gate()
+const media=['mars','neptune','jupiter','earth_clouds','stars_milky_way']
+let maps=[],last=0,px=0,py=0,live=true
+async function textures(){
+ const images=await Promise.all(media.map(async n=>{let img=new Image();img.src='./assets/'+n+'.jpg';await img.decode();return img}))
+ $('galaxy').src=images.pop().src
+ maps=images.map(img=>{let c=document.createElement('canvas');c.width=2048;c.height=1024;let ctx=c.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(0,0,2048,1024).data})
+ update(performance.now())
+}
+const projection=new Map()
+function mesh(n){
+ if(projection.has(n))return projection.get(n)
+ let a=new Float32Array(n*n*6)
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+ let x=2*(i+.5)/n-1,y=2*(j+.5)/n-1,r=x*x+y*y
+ if(r>1)continue
+ let z=Math.sqrt(1-r),k=(j*n+i)*6
+ a[k]=1024+Math.atan2(x,z)*326;a[k+1]=Math.min(1023,512+Math.asin(y)*326)|0
+ a[k+2]=Math.max(0,.5*z-.76*x-.48*y)
+ a[k+3]=(1-z)**3;a[k+4]=1;a[k+5]=Math.sin(y*17)*13
+ }
+ projection.set(n,a);return a
+}
+const palette=[[246,88,43],[45,146,238],[245,181,96],[181,103,248]]
+function planet(c,k,time,size){
+ if(c.width!==size){c.width=c.height=size;c.frame=null}
+ let ctx=c.getContext('2d'),im=c.frame??=ctx.createImageData(size,size),p=im.data,a=mesh(size),rgb=palette[k],surface=maps[k===3?2:k],vapor=maps[3]
+ let t=time*.001,spin=2048*([.47,.65,.3,.78][k])+t*10,wind=t*35+px*2+k*390,high=t*57+px*3+k*120
+ for(let q=0,i=0;q<a.length;q+=6,i+=4){
+ if(!a[q+4])continue
+ let u=a[q],v=a[q+1],light=a[q+2],rim=a[q+3],row=v<<11
+ let s=surface[(row+((u+spin)&2047))*4]/255
+ let low=vapor[(((v+py+1024)&1023)*2048+((u+wind+a[q+5])&2047))*4]/255
+ let cloud=vapor[(((v*1.35+py*2)&1023)*2048+((u*1.6+high)&2047))*4]/255
+ let l=(.04+light*.85)*(k===1?.4+s:k===3?.15+s*.83:s*1.25)
+ let mist=(low*.75+cloud*.49)*(.09+light)*[.69,1.3,.46,1.02][k]
+ let edge=rim*(.25+light*1.25),glint=light*light*36
+ for(let j=0;j<3;j++)p[i+j]=[3,6,14][j]+rgb[j]*(l+edge)+(130+rgb[j]*.5)*mist+glint+edge*68
+ p[i+3]=255
+ }
+ ctx.putImageData(im,0,0)
+}
+function update(now){
+ let time=reduced?0:now
+ if(now-last>40||reduced){
+ last=now;px+=(dx-px)*.1;py+=(dy-py)*.1
+ let relicEl=$('relic')
+ if(relicEl){
+ worlds.forEach((c,i)=>planet(c,i,time,144));relic(time/1000)
+ relicEl.style.transform='perspective(980px) rotateY('+(px*.58+Math.sin(time*.00062)*8)+'deg) rotateX('+(-py*.44+Math.sin(time*.00091)*4)+'deg)'
+ }
+ document.querySelectorAll('canvas[data-world]').forEach(c=>planet(c,+c.dataset.world,time,c.parentElement.classList.contains('large')?480:208))
+ $('galaxy').style.translate=(-px*.6)+'px '+(-py*.65)+'px'
+ $('veil').style.translate=(px*1.3)+'px '+(py*1.4)+'px'
+ }
+ if(!reduced)requestAnimationFrame(update)
+}
+textures().catch(()=>{for(let c of document.querySelectorAll('canvas[data-world]'))c.getContext('2d').drawImage(worlds[+c.dataset.world],0,0,300,150)})
 </script></html>
 <!--
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
@@ -210,5 +286,4 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-
 -->
