@@ -32,3 +32,24 @@ res.setHeader('Content-Type',({svg:'image/svg+xml',js:'application/javascript',c
 send(200,fs.readFileSync('public/'+name))
 }catch{send(400)}
 }).listen(4173,'127.0.0.1',()=>console.log('Open http://localhost:4173'))
+
+// Separate listener: no owner routes, write methods, raw state or draft catalogue.
+const assets=new Map([['/','showcase.html'],...['visitor.js','archive.js','sky.js','chart.css','title.woff2','body.woff2','cube.svg'].map(n=>['/'+n,n])])
+const types={js:'application/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',svg:'image/svg+xml'}
+http.createServer((req,res)=>{
+res.setHeader('Cache-Control','no-store')
+res.setHeader('X-Content-Type-Options','nosniff')
+res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+if(req.method!=='GET'){res.writeHead(405);return res.end()}
+if(req.url==='/progress'){
+const db=state.data||{}
+const wins=Object.keys(db.wins||{}).filter(k=>/^[0-4]-[0-4]-(?:[0-9]|1[0-9])$/.test(k))
+const core=(Array.isArray(db.plan)?db.plan:[]).filter(g=>g&&[1,2].includes(g.s)&&typeof g.n==='string'&&typeof g.t==='string'&&[0,1,2,3].includes(g.d)).map(({n,t,d,s})=>({n,t,d,won:s===2}))
+res.setHeader('Content-Type','application/json')
+return res.end(JSON.stringify({wins,core}))
+}
+const name=assets.get(req.url)
+if(!name){res.writeHead(404);return res.end()}
+res.setHeader('Content-Type',types[name.split('.')[1]])
+fs.createReadStream('public/'+name).on('error',()=>res.destroy()).pipe(res)
+}).listen(4174,'127.0.0.1',()=>console.log('Visitor preview http://localhost:4174'))
